@@ -6,7 +6,7 @@ describe('app.routes', () => {
     expect(routes.at(-1)?.path).toBe('**');
   });
 
-  it('tiene las cinco vistas con title', () => {
+  it('tiene las seis vistas con title', () => {
     const conTitulo = routes.filter((ruta) => ruta.title);
 
     expect(conTitulo.map((ruta) => ruta.path)).toEqual([
@@ -14,6 +14,7 @@ describe('app.routes', () => {
       'solicitudes/nueva',
       'solicitudes/:id',
       'estadisticas',
+      'mercado',
       '**',
     ]);
   });
@@ -29,5 +30,12 @@ describe('app.routes', () => {
 
     expect(estadisticas?.loadComponent).toBeTypeOf('function');
     expect(estadisticas?.component).toBeUndefined();
+  });
+
+  it('carga el mercado con loadChildren', () => {
+    const mercado = routes.find((ruta) => ruta.path === 'mercado');
+
+    expect(mercado?.loadChildren).toBeTypeOf('function');
+    expect(mercado?.component).toBeUndefined();
   });
 });

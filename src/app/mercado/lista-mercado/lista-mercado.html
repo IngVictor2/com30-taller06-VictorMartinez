@@ -1,0 +1,70 @@
+<section class="tarjeta listado">
+  <div class="tarjeta-cabecera">
+    <div>
+      <p class="etiqueta">Mercado · groceries</p>
+      <h2>Productos del mercado</h2>
+      <p class="ayuda">
+        Datos de dummyjson.com. Las escrituras se reflejan en esta sesión; al recargar vuelven los
+        27 productos originales.
+      </p>
+    </div>
+    <div class="contadores">
+      <span><strong>{{ productos().length }}</strong> visibles</span>
+      <span><strong>{{ reponer() }}</strong> por reponer</span>
+    </div>
+  </div>
+
+  @if (listado.isLoading()) {
+    <p class="estado cargando" aria-live="polite">
+      {{ listado.hasValue() ? 'Actualizando el listado…' : 'Cargando productos…' }}
+    </p>
+  }
+
+  @if (errorListado()) {
+    <div class="estado error" role="alert">
+      <h3>No se pudo cargar el mercado</h3>
+      <p>{{ errorListado() }}</p>
+      <button type="button" class="btn-secundario" (click)="listado.reload()">Reintentar</button>
+    </div>
+  } @else if (listado.hasValue()) {
+    @if (productos().length === 0) {
+      <div class="vacio">
+        <span class="vacio-icono">🔎</span>
+        <h3>Sin productos para mostrar</h3>
+        <p>La API respondió con una lista vacía. No es un error de la aplicación.</p>
+      </div>
+    } @else {
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (producto of productos(); track producto.id) {
+              <tr>
+                <td>
+                  <span class="producto-titulo">{{ producto.title }}</span>
+                  <span class="producto-id">#{{ producto.id }}</span>
+                </td>
+                <td class="precio">${{ producto.price.toFixed(2) }}</td>
+                <td>{{ producto.stock }}</td>
+                <td>
+                  @if (producto.stock < 10) {
+                    <span class="badge reponer">Reponer</span>
+                  } @else {
+                    <span class="badge disponible">Disponible</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>
