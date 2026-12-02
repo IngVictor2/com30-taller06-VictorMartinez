@@ -33,6 +33,67 @@
   font-size: 1rem;
 }
 
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: #f8fafc;
+  padding: 0.7rem;
+}
+
+.buscador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.campo-busqueda,
+.orden label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.campo-busqueda input,
+.orden select {
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.5rem 0.6rem;
+  outline: none;
+}
+
+.campo-busqueda input {
+  min-width: 13rem;
+}
+
+.campo-busqueda input:focus,
+.orden select:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.13);
+}
+
+.orden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.orden select {
+  min-width: 8.5rem;
+}
+
 .estado {
   border: 1px solid var(--borde);
   border-radius: 12px;
@@ -98,6 +159,12 @@ tbody tr:hover {
   color: var(--tinta);
   font-size: 0.86rem;
   font-weight: 800;
+  text-decoration: none;
+}
+
+.producto-titulo:hover {
+  color: var(--azul-oscuro);
+  text-decoration: underline;
 }
 
 .producto-id {
@@ -162,5 +229,22 @@ tbody tr:hover {
 
   .contadores {
     align-items: flex-start;
+  }
+
+  .barra-filtros {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .buscador,
+  .orden {
+    align-items: stretch;
+  }
+
+  .campo-busqueda input,
+  .orden select,
+  .buscador .btn-primario,
+  .buscador .btn-secundario {
+    width: 100%;
   }
 }

@@ -14,6 +14,37 @@
     </div>
   </div>
 
+  <div class="barra-filtros">
+    <form class="buscador" (ngSubmit)="buscar()">
+      <label class="campo-busqueda">
+        <span>Buscar</span>
+        <input type="search" [formControl]="busqueda" placeholder="pepper, apple…" />
+      </label>
+      <button class="btn-primario" type="submit">Buscar</button>
+      <button class="btn-secundario" type="button" (click)="limpiarFiltros()">Limpiar</button>
+    </form>
+
+    <div class="orden">
+      <label>
+        <span>Ordenar por precio</span>
+        <select [formControl]="orden" (change)="cambiarOrden()">
+          <option value="">Sin ordenar</option>
+          <option value="asc">Menor a mayor</option>
+          <option value="desc">Mayor a menor</option>
+        </select>
+      </label>
+      <label>
+        <span>Mostrar</span>
+        <select [formControl]="limite" (change)="cambiarLimite()">
+          <option [value]="0">Todos</option>
+          <option [value]="3">3</option>
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
   @if (listado.isLoading()) {
     <p class="estado cargando" aria-live="polite">
       {{ listado.hasValue() ? 'Actualizando el listado…' : 'Cargando productos…' }}
@@ -48,7 +79,9 @@
             @for (producto of productos(); track producto.id) {
               <tr>
                 <td>
-                  <span class="producto-titulo">{{ producto.title }}</span>
+                  <a class="producto-titulo" [routerLink]="['/mercado', producto.id]">
+                    {{ producto.title }}
+                  </a>
                   <span class="producto-id">#{{ producto.id }}</span>
                 </td>
                 <td class="precio">${{ producto.price.toFixed(2) }}</td>

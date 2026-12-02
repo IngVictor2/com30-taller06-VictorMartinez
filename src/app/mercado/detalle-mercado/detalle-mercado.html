@@ -1,0 +1,34 @@
+<section class="tarjeta detalle">
+  <div class="tarjeta-cabecera">
+    <div>
+      <p class="etiqueta">GET /products/{{ id() }}</p>
+      <h2>Detalle del producto</h2>
+    </div>
+    <a class="btn-secundario" routerLink="/mercado">Volver al mercado</a>
+  </div>
+
+  @if (cargando()) {
+    <p class="estado cargando" aria-live="polite">Cargando producto…</p>
+  } @else if (errorCarga()) {
+    <div class="estado error" role="alert">
+      <h3>No se pudo cargar el producto</h3>
+      <p>{{ errorCarga() }}</p>
+      <a routerLink="/mercado">Volver al listado</a>
+    </div>
+  } @else if (producto(); as productoActual) {
+    <article class="ficha">
+      <span class="producto-id">#{{ productoActual.id }}</span>
+      <h3>{{ productoActual.title }}</h3>
+      <p class="precio">${{ productoActual.price.toFixed(2) }}</p>
+      <p class="stock">
+        Stock: <strong>{{ productoActual.stock }}</strong>
+        @if (productoActual.stock < 10) {
+          <span class="badge reponer">Reponer</span>
+        } @else {
+          <span class="badge disponible">Disponible</span>
+        }
+      </p>
+      <p class="categoria">Categoría: groceries</p>
+    </article>
+  }
+</section>
