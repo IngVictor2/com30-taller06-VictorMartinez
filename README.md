@@ -70,7 +70,7 @@ La API simula las escrituras: responde como si guardara, pero no conserva el cam
 
 - `npm run build` termina sin errores.
 - `npm test -- --watch=false` aprueba 50 pruebas.
-- Commits del taller: `506458a` (HttpClient y servicio), `74dc0c8` (listado con `httpResource`), `ad4bc12` (`T09: avance`, búsqueda, orden y detalle), `243d75e` (alta, cambio y eliminación) y el commit de documentación e informe.
+- Commits del taller: `506458a` (HttpClient y servicio), `74dc0c8` (listado con `httpResource`), `ad4bc12` (`T09: avance`, búsqueda, orden y detalle), `243d75e` (alta, cambio y eliminación) y los commits de documentación e informe.
 - Cumplimiento: sin `NgModule`, sin `*ngIf`, sin `HttpClient` en componentes y sin lecturas sin estado de carga o error.
 
 ## Cómo ejecutar
