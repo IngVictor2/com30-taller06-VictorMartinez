@@ -65,6 +65,7 @@ La API simula las escrituras: responde como si guardara, pero no conserva el cam
 - C8, F12 → Red: `POST https://dummyjson.com/products/add` → **201 Created**; la aplicación muestra la respuesta `Guayaba #195 · $2.50 · stock 40` y el listado pasa a 28: [`docs/evidencias/taller09-c8.png`](docs/evidencias/taller09-c8.png).
 - C7, F12 → Red: `GET /products/999` → **404** y mensaje «404 · Product with id '999' not found» dentro del detalle: [`docs/evidencias/taller09-c7.png`](docs/evidencias/taller09-c7.png).
 - A3 verificado con la red desconectada: mensaje de «Sin conexión» y status 0 en el recurso.
+- Informe completo: [`docs/informe/COM30_Taller09_Martinez.pdf`](docs/informe/COM30_Taller09_Martinez.pdf).
 
 ## Verificación
 
