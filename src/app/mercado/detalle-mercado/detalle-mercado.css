@@ -69,6 +69,41 @@
   margin-top: 0.35rem;
 }
 
+.acciones-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--borde);
+}
+
+.acciones-detalle .campo {
+  width: 8rem;
+}
+
+.btn-eliminar {
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.62rem 0.95rem;
+  cursor: pointer;
+}
+
+.btn-eliminar:hover:not(:disabled) {
+  background: #ffe4e6;
+}
+
+.btn-eliminar:disabled,
+.acciones-detalle .btn-primario:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .badge {
   border-radius: 999px;
   font-size: 0.66rem;

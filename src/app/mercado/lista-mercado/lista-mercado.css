@@ -94,6 +94,96 @@
   min-width: 8.5rem;
 }
 
+.alta {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: #f8fafc;
+  padding: 0.8rem;
+}
+
+.alta-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.alta-cabecera h3 {
+  font-size: 0.9rem;
+}
+
+.alta-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.7fr) auto;
+  align-items: start;
+  gap: 0.55rem;
+}
+
+.alta-campos .btn-primario {
+  margin-top: 1.25rem;
+  white-space: nowrap;
+}
+
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.acciones-fila input {
+  width: 4.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-size: 0.75rem;
+  padding: 0.32rem 0.4rem;
+  outline: none;
+}
+
+.acciones-fila input:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.13);
+}
+
+.btn-mini {
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.34rem 0.5rem;
+  cursor: pointer;
+}
+
+.btn-mini:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.btn-eliminar {
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.34rem 0.5rem;
+  cursor: pointer;
+}
+
+.btn-eliminar:hover:not(:disabled) {
+  background: #ffe4e6;
+}
+
+.btn-mini:disabled,
+.btn-eliminar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .estado {
   border: 1px solid var(--borde);
   border-radius: 12px;
@@ -128,7 +218,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   background: #fbfdff;
-  min-width: 40rem;
+  min-width: 48rem;
 }
 
 th,
@@ -245,6 +335,19 @@ tbody tr:hover {
   .orden select,
   .buscador .btn-primario,
   .buscador .btn-secundario {
+    width: 100%;
+  }
+
+  .alta-cabecera {
+    flex-direction: column;
+  }
+
+  .alta-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .alta-campos .btn-primario {
+    margin-top: 0;
     width: 100%;
   }
 }

@@ -30,5 +30,26 @@
       </p>
       <p class="categoria">Categoría: groceries</p>
     </article>
+
+    <div class="acciones-detalle">
+      <label class="campo">
+        <span>Nuevo stock</span>
+        <input #stock type="number" min="0" [value]="productoActual.stock" />
+      </label>
+      <button class="btn-primario" type="button" (click)="cambiarStock(stock)" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar stock' }}
+      </button>
+      <button class="btn-eliminar" type="button" (click)="eliminar()" [disabled]="eliminando()">
+        {{ eliminando() ? 'Eliminando…' : 'Eliminar producto' }}
+      </button>
+    </div>
+
+    @if (mensaje()) {
+      <p class="exito" role="status">{{ mensaje() }}</p>
+    }
+
+    @if (errorAccion()) {
+      <p class="estado error" role="alert">{{ errorAccion() }}</p>
+    }
   }
 </section>

@@ -14,20 +14,20 @@
     </div>
   </div>
 
-  <div class="barra-filtros">
-    <form class="buscador" (ngSubmit)="buscar()">
+  <form class="barra-filtros" [formGroup]="filtros" (ngSubmit)="buscar()">
+    <div class="buscador">
       <label class="campo-busqueda">
         <span>Buscar</span>
-        <input type="search" [formControl]="busqueda" placeholder="pepper, apple…" />
+        <input type="search" formControlName="q" placeholder="pepper, apple…" />
       </label>
       <button class="btn-primario" type="submit">Buscar</button>
       <button class="btn-secundario" type="button" (click)="limpiarFiltros()">Limpiar</button>
-    </form>
+    </div>
 
     <div class="orden">
       <label>
         <span>Ordenar por precio</span>
-        <select [formControl]="orden" (change)="cambiarOrden()">
+        <select formControlName="orden" (change)="cambiarOrden()">
           <option value="">Sin ordenar</option>
           <option value="asc">Menor a mayor</option>
           <option value="desc">Mayor a menor</option>
@@ -35,7 +35,7 @@
       </label>
       <label>
         <span>Mostrar</span>
-        <select [formControl]="limite" (change)="cambiarLimite()">
+        <select formControlName="limite" (change)="cambiarLimite()">
           <option [value]="0">Todos</option>
           <option [value]="3">3</option>
           <option [value]="5">5</option>
@@ -43,7 +43,55 @@
         </select>
       </label>
     </div>
-  </div>
+  </form>
+
+  <form class="alta" [formGroup]="formulario" (ngSubmit)="crear()">
+    <div class="alta-cabecera">
+      <div>
+        <p class="etiqueta">POST /products/add</p>
+        <h3>Dar de alta un producto</h3>
+      </div>
+      <span class="chip">Categoría groceries</span>
+    </div>
+
+    <div class="alta-campos">
+      <label class="campo">
+        <span>Nombre <b>*</b></span>
+        <input formControlName="title" placeholder="Guayaba" />
+        @if (formulario.controls.title.touched && formulario.controls.title.invalid) {
+          <small class="error">Escriba el nombre del producto.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Precio <b>*</b></span>
+        <input type="number" min="0.01" step="0.01" formControlName="price" />
+        @if (formulario.controls.price.touched && formulario.controls.price.invalid) {
+          <small class="error">El precio debe ser mayor que 0.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Stock <b>*</b></span>
+        <input type="number" min="0" formControlName="stock" />
+        @if (formulario.controls.stock.touched && formulario.controls.stock.invalid) {
+          <small class="error">El stock debe ser 0 o más.</small>
+        }
+      </label>
+
+      <button class="btn-primario" type="submit" [disabled]="creando()">
+        {{ creando() ? 'Guardando…' : 'Guardar producto' }}
+      </button>
+    </div>
+  </form>
+
+  @if (mensaje()) {
+    <p class="exito" role="status">{{ mensaje() }}</p>
+  }
+
+  @if (errorAccion()) {
+    <p class="estado error" role="alert">{{ errorAccion() }}</p>
+  }
 
   @if (listado.isLoading()) {
     <p class="estado cargando" aria-live="polite">
@@ -73,6 +121,7 @@
               <th>Precio</th>
               <th>Stock</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -92,6 +141,33 @@
                   } @else {
                     <span class="badge disponible">Disponible</span>
                   }
+                </td>
+                <td>
+                  <div class="acciones-fila">
+                    <input
+                      #stock
+                      type="number"
+                      min="0"
+                      [value]="producto.stock"
+                      [attr.aria-label]="'Nuevo stock de ' + producto.title"
+                    />
+                    <button
+                      type="button"
+                      class="btn-mini"
+                      (click)="cambiarStock(producto, stock)"
+                      [disabled]="guardandoId() === producto.id"
+                    >
+                      {{ guardandoId() === producto.id ? 'Guardando…' : 'Guardar' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-eliminar"
+                      (click)="eliminar(producto)"
+                      [disabled]="eliminandoId() === producto.id"
+                    >
+                      {{ eliminandoId() === producto.id ? 'Eliminando…' : 'Eliminar' }}
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
