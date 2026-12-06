@@ -1,78 +1,92 @@
-# COM30 · Taller 09 — Mercado: CRUD contra una API con HttpClient
+# COM30 · Taller 10 — Inventario con acceso restringido: token, interceptor y guard
 
-Aplicación Angular que amplía el repositorio del **Taller 08** con la sección `/mercado`, un CRUD sobre la categoría `groceries` de la API pública <https://dummyjson.com>. Se conservan la Mesa de Ayuda TI, sus rutas y el Parcial 2; la sección nueva se carga de forma diferida y no comparte estado con las solicitudes.
+Aplicación Angular que agrega la sección `/taller10` al repositorio de la Mesa de Ayuda TI. El ingreso usa Reactive Forms, la sesión se conserva en una signal y en `localStorage`, un interceptor funcional adjunta el token a las rutas protegidas, un guard impide abrir el inventario sin sesión y un 401 cierra la sesión y vuelve al ingreso con el mensaje del servidor. Se conservan las secciones anteriores: solicitudes, estadísticas, mercado y parcial 2.
 
-## Ruta y arquitectura
+## Rutas
 
-| Ruta | Vista | Carga |
+| Ruta | Vista | Protección | Carga |
+| --- | --- | --- | --- |
+| `/taller10` | Redirección a `ingreso` | — | `loadChildren` |
+| `/taller10/ingreso` | `Ingreso` | — | `loadComponent` |
+| `/taller10/inventario` | `Inventario` | `autenticadoGuard` | `loadComponent` |
+
+`app.routes.ts` registra `/taller10` con `loadChildren`; `taller10.routes.ts` define las rutas hijas. El menú principal incluye el enlace **Taller 10** con `routerLink` y `routerLinkActive`.
+
+## Sesión (R1)
+
+`SesionService` declara una signal privada `datos` y expone `usuario`, `token` y `estaAutenticado` con `computed`. Al iniciar sesión guarda la respuesta completa en `localStorage` bajo la clave `taller10-sesion`; `cerrar()` borra la signal y la entrada de `localStorage`. Al recargar, el constructor lee la sesión guardada, por lo que un F5 conserva la sesión.
+
+## Ingreso (R2)
+
+El formulario es reactivo y no usa `ngModel`: `username` es obligatorio y `password` es obligatorio con mínimo 6 caracteres. El botón **Entrar** queda deshabilitado mientras el formulario es inválido o hay una petición en curso. Un 400 del servidor se muestra en el formulario con el mensaje recibido. Al autenticarse navega a `?volver=` si existe, o a `/taller10/inventario`.
+
+## Interceptor (R3)
+
+`tokenInterceptor` es un `HttpInterceptorFn` registrado con `provideHttpClient(withInterceptors([...]))`. Solo clona la petición y agrega `Authorization: Bearer <token>` cuando la URL contiene `/auth/` y no es `/auth/login`. Ningún servicio ni componente escribe la cabecera a mano. `sesionExpiradaInterceptor` observa los 401 de esas rutas, cierra la sesión y navega al ingreso con `motivo`.
+
+## Guard (R4)
+
+`autenticadoGuard` es un `CanActivateFn`. Si `estaAutenticado()` es verdadero devuelve `true`; si no, devuelve un `UrlTree` a `/taller10/ingreso` con `queryParams: { volver: estado.url }`. El guard protege la navegación del cliente; el servidor sigue siendo la frontera de seguridad.
+
+## Inventario (R5)
+
+`Inventario` usa `httpResource<ListaProductos>(() => ({ url: 'https://dummyjson.com/auth/products/category/groceries', params: { limit: 0, select: 'title,price,stock' } }))`. La plantilla muestra los estados de carga, error y datos. `productos`, `total` y `reponer` son `computed`; `reponer` cuenta los productos con `stock < 10`. La cabecera muestra el nombre del usuario y los botones **Recargar** y **Salir**.
+
+## Manejo del 401 (R6)
+
+Si una petición a `/auth/` distinta de `/auth/login` responde 401, `sesionExpiradaInterceptor` llama a `cerrar()`, extrae el mensaje del cuerpo (`error.error.message`) y navega a `/taller10/ingreso` con `motivo`. El ingreso muestra ese mensaje en un `role="alert"`; la pantalla nunca queda en blanco.
+
+## Endpoints y usuarios
+
+| Operación | Petición | Respuesta |
 | --- | --- | --- |
-| `/mercado` | `ListaMercado` | `loadChildren` hacia `mercado.routes.ts` |
-| `/mercado/:id` | `DetalleMercado` | Ruta hija; `id` con `input.required` y `numberAttribute` |
+| Ingreso | `POST /auth/login { username, password, expiresInMins }` | 200 · usuario, `accessToken`, `refreshToken` |
+| Ingreso inválido | La misma con clave incorrecta | 400 · `Invalid credentials` |
+| Inventario | `GET /auth/products/category/groceries?limit=0&select=title,price,stock` | 200 · 27 productos |
+| Inventario sin token | La misma sin `Authorization` | 401 · `Access Token is required` |
+| Inventario con token vencido | La misma con un token expirado | 401 · `Token Expired!` |
 
-`app.routes.ts` registra `/mercado` con `loadChildren`; el menú principal tiene el enlace **Mercado** con `routerLink` y `routerLinkActive`.
+Usuarios de prueba: `emilys / emilyspass` y `michaelw / michaelwpass`.
 
-## Decisiones técnicas
-
-- `provideHttpClient()` en `app.config.ts`. Ningún componente inyecta `HttpClient`: `MercadoService` es la única puerta a la API.
-- `MercadoService` declara la URL base en una constante, la interfaz `Producto`, `ListaProductos` y `NuevoProducto`, y concentra las lecturas y escrituras.
-- El listado usa `httpResource<ListaProductos>(() => ({ url, params }))`. Las signals `busqueda`, `orden` y `limite` alimentan la petición: sin búsqueda se consulta `/products/category/groceries`; con búsqueda, `/products/search`. El orden envía `sortBy=price`, `order` y `limit`.
-- `productos` y `reponer` son `computed` sobre el recurso. `reponer` cuenta los productos con `stock < 10`.
-- El detalle usa `get<Producto>` tipado y `subscribe` con las signals `cargando`, `errorCarga` y `producto`. Se eligió así porque el `:id` cambia dentro de la misma ruta y conviene reiniciar el estado en cada carga; además, las mutaciones actualizan el producto de forma imperativa.
-- Las escrituras usan `post`, `patch` y `delete` tipados. Tras la respuesta, el estado local se actualiza con `agregarAlListado`, `reemplazarEnListado` o `quitarDelListado`.
-- `catchError` convierte el `HttpErrorResponse` en un `Error` con el mensaje de `mensajeDeError`: status 0 → «Sin conexión…», 404 → «404 · mensaje de la API», 500 o más → «Error N · El mercado no está disponible…».
-- El listado muestra los estados de carga, error, vacío y datos. El detalle muestra carga, error y datos. Un 404 nunca deja la pantalla en blanco.
-- Formularios reactivos para el alta y para el stock; `@if`/`@for` con `track`; componentes standalone y signals.
-
-## Endpoints utilizados
-
-| Operación | Petición | Respuesta comprobada |
-| --- | --- | --- |
-| Listado | `GET /products/category/groceries?limit=0&select=title,price,stock` | 200 · 27 productos |
-| Búsqueda | `GET /products/search?q=pepper&limit=0` | 200 · 2 productos |
-| Orden | `GET /products/category/groceries?sortBy=price&order=desc&limit=3` | 200 |
-| Detalle | `GET /products/26` | 200 · 404 si no existe |
-| Alta | `POST /products/add` con `{ title, price, stock, category }` | 201 · id 195 |
-| Cambio | `PATCH /products/16` con `{ stock: 20 }` | 200 · registro actualizado |
-| Eliminación | `DELETE /products/42` | 200 · `isDeleted: true` |
-
-La API simula las escrituras: responde como si guardara, pero no conserva el cambio. La aplicación actualiza su estado local con la respuesta y una recarga devuelve los 27 productos originales.
-
-## Casos de prueba (tabla B)
+## Tabla B — Casos de prueba
 
 | Caso | Acción | Resultado esperado | Obtenido |
 | --- | --- | --- | --- |
-| C1 | Abrir `/mercado` | Primero «Cargando…»; luego 27 productos. El primero: Apple · 1.99 · stock 8 | Cargó y mostró 27; Apple · $1.99 · stock 8. |
-| C2 | Contador «Reponer» (stock < 10) | 3: Apple (8), Eggs (9), Green Chili Pepper (3). Cooking Oil (10) no entra | 3; Cooking Oil (10) quedó fuera. |
-| C3 | Buscar «pepper» | 2: Green Bell Pepper (1.29) y Green Chili Pepper (0.99) | 2, con esos precios. |
-| C4 | Buscar «zzz» | Mensaje de vacío; no es un error: la API responde 200 con total 0 | Mensaje de vacío; 0 productos y sin error. |
-| C5 | Orden: precio descendente, 3 | Protein Powder 19.99 · Fish Steak 14.99 · Beef Steak 12.99 | Esos tres, en ese orden. |
-| C6 | Abrir `/mercado/26` | Green Chili Pepper · 0.99 · stock 3 · marcado «Reponer» | Coincidió; mostró la etiqueta «Reponer». |
-| C7 | Abrir `/mercado/999` | Status 404; mensaje legible con «Product with id '999' not found» | «404 · Product with id '999' not found» dentro del detalle. |
-| C8 | Alta: Guayaba · 2.50 · stock 40 | POST 201 con id 195; el listado muestra 28 productos | 201, id 195; «Alta confirmada» y 28 visibles. |
-| C9 | Cambiar stock de Apple (16) a 20 | PATCH 200 con stock 20; «Reponer» pasa a 2 | 200; Apple quedó en 20 y «Reponer» en 2. |
-| C10 | Eliminar Water (42) | DELETE 200 con isDeleted: true; el listado vuelve a 27 | 200 con `isDeleted: true`; volvió a 27. |
+| C1 | Sin sesión, abrir `/taller10/inventario` | Redirige a `/taller10/ingreso?volver=%2Ftaller10%2Finventario`; en F12 > Red no hay petición a `/auth/products` | Redirigió a `ingreso?volver=%2Ftaller10%2Finventario`; el guard cortó la navegación y no se registró la petición. |
+| C2 | `emilys` con clave `12345` y luego `123456` | Con 5 caracteres el botón sigue deshabilitado y no sale petición; con 6 se habilita | Con `12345` el botón siguió deshabilitado y no hubo POST; al agregar el sexto carácter se habilitó. |
+| C3 | Ingresar `emilys / 123456` | POST 400; mensaje `Invalid credentials`; sigue en ingreso | POST 400; mostró `Invalid credentials` y permaneció en `/taller10/ingreso`. |
+| C4 | Ingresar `emilys / emilyspass` | 200; la cabecera muestra `Emily Johnson` y abre `/taller10/inventario` | 200; mostró `Sesión de Emily Johnson` y navegó al inventario. |
+| C5 | Inventario | GET con `Authorization: Bearer eyJ.`; 27 productos; `Reponer` 3: Apple (8), Eggs (9), Green Chili Pepper (3); Cooking Oil (10) no entra | GET 200 con `Authorization: Bearer eyJ...`; 27 productos; `3 por reponer`: Apple (8), Eggs (9), Green Chili Pepper (3); Cooking Oil (10) quedó Disponible. |
+| C6 | F5 en `/taller10/inventario` | La sesión sigue; 27 productos sin volver a ingresar | Tras F5 siguió la sesión y cargaron los 27 productos sin pasar por el ingreso. |
+| C7 | Encabezados del POST `/auth/login` | Sin `Authorization`: el interceptor no la agrega al ingreso | El POST no llevó `Authorization`; el interceptor solo actúa en `/auth/` distintas de `/auth/login`. |
+| C8 | Pulsar **Salir** y abrir `/taller10/inventario` | La sesión desaparece de `localStorage`; redirige al ingreso como C1 | `Salir` borró `taller10-sesion` y llevó al ingreso; al abrir el inventario volvió a `ingreso?volver=`. |
+| C9 | Ingresar con `expiresInMins: 1`; pasado el minuto, recargar el inventario | GET 401 `Token Expired!`; la sesión se cierra y el ingreso muestra ese mensaje | GET 401 `Token Expired!`; la sesión se borró y la URL quedó `/taller10/ingreso?motivo=Token%20Expired!` con el mensaje visible. |
+| C10 | Ingresar `michaelw / michaelwpass` | Cabecera `Michael Williams`; `Reponer` 3 (los mismos productos) | Mostró `Sesión de Michael Williams`; 27 productos y los mismos 3 por reponer (Apple, Eggs, Green Chili Pepper). |
 
-## Análisis (tabla C)
+Casos límite: C2 prueba el borde de la validación (5 y 6 caracteres); C5 deja fuera el stock 10 porque la condición es estricta; C7 comprueba que el token no viaja al ingreso; C9 es un error del servidor que debe verse como mensaje, nunca como pantalla en blanco.
 
-**A1.** Después del alta de C8, `PATCH /products/195` responde **404** con `Product with id '195' not found`. La API simuló el alta y no la guardó: el id 195 solo existe en el estado local. Si la API persistiera, el servicio seguiría usando el id devuelto por el POST y refrescaría el detalle o el listado después de cada mutación para confirmar el dato del servidor.
+## Tabla C — Análisis y conclusiones
 
-**A2.** En el listado, `httpResource` expone `isLoading()`, `error()` y `hasValue()`; la plantilla usa `@if (listado.isLoading())` y `@if (errorListado())`, donde `errorListado` aplica `mensajeDeError`. En el detalle, `get` + `subscribe` alimenta `cargando` y `errorCarga`, que se activan y limpian en `cargar(id)`. Elegí `get` para el detalle porque el `:id` cambia sin salir de la ruta y necesito reiniciar el estado en cada carga y actualizar el producto tras un PATCH o DELETE.
+**A1.** La cabecera de C5 empieza `Bearer eyJhbGciOiJIU` (20 caracteres). El POST de C7 no la lleva porque `esRutaProtegida` exige `/auth/` y excluye `/auth/login`; el interceptor hace `next(req)` sin clonar cuando la URL no es protegida. Si se agregara el token a toda petición, viajaría también a APIs de terceros y quedaría expuesto a fugas y suplantación.
 
-**A3.** Con F12 → Red → Sin conexión, al repetir la carga de C1 el usuario ve **«Sin conexión · No se pudo comunicar con el mercado. Verifique su red.»** y al servicio llega **status 0** (`HttpErrorResponse`). Elegí ese texto porque distingue la falla de red de un 404 o un 500, explica la causa y ofrece una acción con el botón **Reintentar**; la vista no se bloquea.
+**A2.** Sin token, `GET https://dummyjson.com/auth/products/category/groceries` responde **401** con `{"message":"Access Token is required"}`. El guard solo impide activar la ruta en el cliente y redirige con `?volver=`; el servidor es quien valida el Bearer y protege los datos. El guard no basta porque el cliente es controlable y la API se puede llamar directamente.
+
+**A3.** `npx ng build` termina sin errores; la salida queda en `dist/taller06/browser` y el paquete inicial pesa **408.79 kB** (103.44 kB estimados de transferencia). Un servidor de archivos estáticos sin configuración devuelve **404** al recargar `/taller10/inventario`, porque no existe ese archivo; se resuelve con un fallback SPA a `index.html` (Nginx `try_files`, Netlify, Firebase) o con `withHashLocation()` (`/#/taller10/inventario`), que funciona sin configurar pero pierde URLs limpias.
+
+**Conclusión.** El interceptor funcional adjunta el token solo a `/auth/` protegidas; el guard mejora la experiencia pero la seguridad real está en el servidor; C5 y C9 confirman 200 con Bearer y 401 con cierre de sesión y mensaje visible, sin pantalla en blanco.
 
 ## Evidencias
 
-- C8, F12 → Red: `POST https://dummyjson.com/products/add` → **201 Created**; la aplicación muestra la respuesta `Guayaba #195 · $2.50 · stock 40` y el listado pasa a 28: [`docs/evidencias/taller09-c8.png`](docs/evidencias/taller09-c8.png).
-- C7, F12 → Red: `GET /products/999` → **404** y mensaje «404 · Product with id '999' not found» dentro del detalle: [`docs/evidencias/taller09-c7.png`](docs/evidencias/taller09-c7.png).
-- A3 verificado con la red desconectada: mensaje de «Sin conexión» y status 0 en el recurso.
-- Informe completo: [`docs/informe/COM30_Taller09_Martinez.pdf`](docs/informe/COM30_Taller09_Martinez.pdf).
+- C5, F12 > Red: `GET https://dummyjson.com/auth/products/category/groceries?limit=0&select=title,price,stock` → **200 OK** y, en Encabezados de solicitud, `Authorization: Bearer eyJ...`: [`docs/evidencias/c5-red-200-authorization.png`](docs/evidencias/c5-red-200-authorization.png).
+- C9, F12 > Red: `GET` con token vencido → **401 Unauthorized** y `{"message":"Token Expired!"}`; el ingreso muestra `Token Expired!`: [`docs/evidencias/c9-401-token-expired.png`](docs/evidencias/c9-401-token-expired.png).
+- Informe completo: [`docs/informe/COM30_Taller10_Martinez.pdf`](docs/informe/COM30_Taller10_Martinez.pdf).
 
 ## Verificación
 
-- `npm run build` termina sin errores.
-- `npm test -- --watch=false` aprueba 50 pruebas.
-- Commits del taller: `506458a` (HttpClient y servicio), `74dc0c8` (listado con `httpResource`), `ad4bc12` (`T09: avance`, búsqueda, orden y detalle), `243d75e` (alta, cambio y eliminación) y los commits de documentación e informe.
-- Cumplimiento: sin `NgModule`, sin `*ngIf`, sin `HttpClient` en componentes y sin lecturas sin estado de carga o error.
+- `npx ng build` termina sin errores. Salida: `dist/taller06/browser`; paquete inicial **408.79 kB** (103.44 kB estimados de transferencia).
+- `npm test -- --watch=false`: **51 pruebas aprobadas en 10 archivos**.
+- Commits `T10`: rutas y sesión, ingreso, interceptor e inventario, `T10: avance`, guard y 401, documentación e informe.
+- Sin `HttpClient` en componentes, sin `Authorization` escrita a mano, guard e interceptor funcionales, sin `NgModule` ni `*ngIf` en código nuevo, y sin clave ni token impresos en consola.
 
 ## Cómo ejecutar
 
@@ -83,7 +97,7 @@ npm install
 npm start
 ```
 
-Abrir <http://localhost:4200/mercado>.
+Abrir <http://localhost:4200/taller10/ingreso>.
 
 ```bash
 # compilación de producción
@@ -97,23 +111,23 @@ npm test -- --watch=false
 
 ```text
 src/app/
-├── app.config.ts                    # provideHttpClient + provideRouter
-├── app.routes.ts                    # /mercado con loadChildren
-├── app.html                         # menú con el enlace Mercado
-└── mercado/
-    ├── mercado.routes.ts            # '' → ListaMercado, ':id' → DetalleMercado
-    ├── mercado.service.ts           # httpResource, CRUD, errores y estado local
-    ├── producto.model.ts            # Producto, ListaProductos, NuevoProducto
-    ├── mercado.service.spec.ts      # servicio, mensajes y actualizaciones locales
-    ├── lista-mercado/               # listado, filtros, alta, stock y eliminación
-    │   ├── lista-mercado.ts
-    │   ├── lista-mercado.html
-    │   └── lista-mercado.css
-    └── detalle-mercado/             # detalle con get + subscribe y 404
-        ├── detalle-mercado.ts
-        ├── detalle-mercado.html
-        ├── detalle-mercado.css
-        └── detalle-mercado.spec.ts
+├── app.config.ts                    # provideHttpClient + withInterceptors
+├── app.routes.ts                    # /taller10 con loadChildren
+├── app.html                         # menú con el enlace Taller 10
+└── taller10/
+    ├── taller10.routes.ts           # ingreso e inventario
+    ├── sesion.service.ts            # signal privada, computed y localStorage
+    ├── interceptores.ts             # tokenInterceptor y sesionExpiradaInterceptor
+    ├── guards.ts                    # autenticadoGuard
+    ├── producto.model.ts            # Producto y ListaProductos
+    ├── ingreso/                     # Reactive Forms y mensaje del 400
+    │   ├── ingreso.ts
+    │   ├── ingreso.html
+    │   └── ingreso.css
+    └── inventario/                  # httpResource, estados, total y reponer
+        ├── inventario.ts
+        ├── inventario.html
+        └── inventario.css
 ```
 
 ## Repositorio
