@@ -1,0 +1,48 @@
+<section class="ingreso">
+  <div class="tarjeta">
+    <div>
+      <p class="etiqueta">Taller 10 · Acceso restringido</p>
+      <h2>Ingreso al inventario</h2>
+      <p class="ayuda">Solo un usuario con sesión iniciada puede consultar los productos de groceries.</p>
+    </div>
+
+    @if (motivo()) {
+      <p class="aviso" role="alert">{{ motivo() }}</p>
+    } @else if (volver()) {
+      <p class="aviso">La ruta {{ volver() }} exige iniciar sesión.</p>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="enviar()">
+      <label class="campo">
+        <span>Usuario</span>
+        <input formControlName="username" autocomplete="username" placeholder="emilys" />
+      </label>
+      @if (formulario.controls.username.touched && formulario.controls.username.hasError('required')) {
+        <small class="error">El usuario es obligatorio.</small>
+      }
+
+      <label class="campo">
+        <span>Clave</span>
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="emilyspass"
+        />
+      </label>
+      @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+        <small class="error">La clave es obligatoria y tiene al menos 6 caracteres.</small>
+      }
+
+      <button type="submit" class="btn-primario" [disabled]="formulario.invalid || enviando()">
+        {{ enviando() ? 'Ingresando…' : 'Entrar' }}
+      </button>
+
+      @if (error()) {
+        <p class="error-servidor" role="alert">{{ error() }}</p>
+      }
+    </form>
+
+    <p class="ayuda usuarios">Usuarios de prueba: emilys / emilyspass · michaelw / michaelwpass</p>
+  </div>
+</section>
