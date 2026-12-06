@@ -6,7 +6,7 @@ describe('app.routes', () => {
     expect(routes.at(-1)?.path).toBe('**');
   });
 
-  it('tiene las seis vistas con title', () => {
+  it('tiene las siete vistas con title', () => {
     const conTitulo = routes.filter((ruta) => ruta.title);
 
     expect(conTitulo.map((ruta) => ruta.path)).toEqual([
@@ -15,6 +15,7 @@ describe('app.routes', () => {
       'solicitudes/:id',
       'estadisticas',
       'mercado',
+      'taller10',
       '**',
     ]);
   });
@@ -37,5 +38,12 @@ describe('app.routes', () => {
 
     expect(mercado?.loadChildren).toBeTypeOf('function');
     expect(mercado?.component).toBeUndefined();
+  });
+
+  it('carga el taller 10 con loadChildren', () => {
+    const taller10 = routes.find((ruta) => ruta.path === 'taller10');
+
+    expect(taller10?.loadChildren).toBeTypeOf('function');
+    expect(taller10?.component).toBeUndefined();
   });
 });

@@ -1,0 +1,164 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.inventario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.cabecera-seccion {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera-seccion h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.usuario {
+  color: var(--tinta-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.contadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contadores span {
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+}
+
+.contadores strong {
+  color: var(--azul-oscuro);
+  font-size: 0.85rem;
+}
+
+.estado {
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: #f8fafc;
+  color: var(--tinta-suave);
+  font-size: 0.84rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.estado.cargando {
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.estado.error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.estado.error h3 {
+  font-size: 0.92rem;
+  margin-bottom: 0.25rem;
+}
+
+.estado.error p {
+  margin-bottom: 0.65rem;
+}
+
+.enlace {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.tabla-envoltura {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fbfdff;
+  min-width: 34rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid #e6edf6;
+}
+
+th {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background: #f8fbff;
+}
+
+.producto-id {
+  color: #94a3b8;
+  font-size: 0.7rem;
+}
+
+.precio {
+  color: var(--azul-oscuro);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.badge {
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.22rem 0.55rem;
+  white-space: nowrap;
+}
+
+.reponer {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.disponible {
+  background: #dcfce7;
+  color: #166534;
+}
+
+@media (max-width: 640px) {
+  .cabecera-seccion {
+    flex-direction: column;
+  }
+}

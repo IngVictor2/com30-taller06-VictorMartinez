@@ -1,0 +1,66 @@
+<section class="tarjeta inventario">
+  <header class="cabecera-seccion">
+    <div>
+      <p class="etiqueta">Taller 10 · Inventario</p>
+      <h2>Productos de groceries</h2>
+      @if (usuario(); as u) {
+        <p class="usuario">Sesión de {{ u.firstName }} {{ u.lastName }}</p>
+      }
+    </div>
+    <div class="acciones">
+      <button type="button" class="btn-secundario" (click)="inventario.reload()">Recargar</button>
+      <button type="button" class="btn-quitar" (click)="salir()">Salir</button>
+    </div>
+  </header>
+
+  @if (inventario.isLoading()) {
+    <p class="estado cargando" aria-live="polite">
+      {{ inventario.hasValue() ? 'Actualizando el inventario…' : 'Cargando inventario…' }}
+    </p>
+  }
+
+  @if (inventario.error()) {
+    <div class="estado error" role="alert">
+      <h3>No se pudo cargar el inventario</h3>
+      <p>La sesión puede haber vencido. Vuelva a ingresar para consultar los productos.</p>
+      <a class="btn-primario enlace" routerLink="/taller10/ingreso">Ir al ingreso</a>
+    </div>
+  } @else if (inventario.hasValue()) {
+    <div class="contadores">
+      <span><strong>{{ total() }}</strong> productos</span>
+      <span><strong>{{ reponer() }}</strong> por reponer</span>
+    </div>
+
+    <div class="tabla-envoltura">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of productos(); track producto.id) {
+            <tr>
+              <td>
+                {{ producto.title }}
+                <span class="producto-id">#{{ producto.id }}</span>
+              </td>
+              <td class="precio">${{ producto.price.toFixed(2) }}</td>
+              <td>{{ producto.stock }}</td>
+              <td>
+                @if (producto.stock < 10) {
+                  <span class="badge reponer">Reponer</span>
+                } @else {
+                  <span class="badge disponible">Disponible</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

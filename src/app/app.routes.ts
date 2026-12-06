@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadChildren: () => import('./mercado/mercado.routes').then((modulo) => modulo.mercadoRoutes),
   },
   {
+    path: 'taller10',
+    title: 'Taller 10 · Inventario',
+    loadChildren: () => import('./taller10/taller10.routes').then((modulo) => modulo.taller10Routes),
+  },
+  {
     path: '**',
     component: NoEncontrada,
     title: 'Página no encontrada · Mesa de Ayuda TI',

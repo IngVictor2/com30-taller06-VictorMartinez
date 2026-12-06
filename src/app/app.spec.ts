@@ -23,15 +23,16 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Mesa de Ayuda TI');
   });
 
-  it('tiene un solo router-outlet y un menú con seis enlaces', async () => {
+  it('tiene un solo router-outlet y un menú con siete enlaces', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     const menu = compiled.querySelector('.menu');
 
     expect(compiled.querySelectorAll('router-outlet').length).toBe(1);
-    expect(menu?.querySelectorAll('a').length).toBe(6);
+    expect(menu?.querySelectorAll('a').length).toBe(7);
     expect(menu?.querySelector('a[href="/mercado"]')).toBeTruthy();
+    expect(menu?.querySelector('a[href="/taller10"]')).toBeTruthy();
     expect(menu?.querySelector('a[href="/parcial2"]')).toBeTruthy();
     expect(menu?.textContent).toContain('Solicitudes');
     expect(menu?.textContent).toContain('Estadísticas');
