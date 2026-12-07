@@ -77,15 +77,15 @@ Casos límite: C2 prueba el borde de la validación (5 y 6 caracteres); C5 deja 
 
 ## Evidencias
 
-- C5, F12 > Red: `GET https://dummyjson.com/auth/products/category/groceries?limit=0&select=title,price,stock` → **200 OK** y, en Encabezados de solicitud, `Authorization: Bearer eyJ...`: [`docs/evidencias/c5-red-200-authorization.png`](docs/evidencias/c5-red-200-authorization.png).
-- C9, F12 > Red: `GET` con token vencido → **401 Unauthorized** y `{"message":"Token Expired!"}`; el ingreso muestra `Token Expired!`: [`docs/evidencias/c9-401-token-expired.png`](docs/evidencias/c9-401-token-expired.png).
-- Informe completo: [`docs/informe/COM30_Taller10_Martinez.pdf`](docs/informe/COM30_Taller10_Martinez.pdf).
+- C5, F12 > Red: `GET https://dummyjson.com/auth/products/category/groceries?limit=0&select=title,price,stock` → **200 OK** y, en Encabezados de solicitud, `Authorization: Bearer eyJ...` (captura incluida en la entrega).
+- C9, F12 > Red: `GET` con token vencido → **401 Unauthorized** y `{"message":"Token Expired!"}`; el ingreso muestra `Token Expired!` (captura incluida en la entrega).
+- El informe y las capturas se entregan en la plataforma del curso; no se versionan en el repositorio.
 
 ## Verificación
 
 - `npx ng build` termina sin errores. Salida: `dist/taller06/browser`; paquete inicial **408.79 kB** (103.44 kB estimados de transferencia).
 - `npm test -- --watch=false`: **51 pruebas aprobadas en 10 archivos**.
-- Commits `T10`: rutas y sesión, ingreso, interceptor e inventario, `T10: avance`, guard y 401, documentación e informe.
+- Commits `T10`: sesión, ingreso, `T10: avance` (interceptor, inventario, guard y 401) y documentación; el informe y las capturas se entregan aparte.
 - Sin `HttpClient` en componentes, sin `Authorization` escrita a mano, guard e interceptor funcionales, sin `NgModule` ni `*ngIf` en código nuevo, y sin clave ni token impresos en consola.
 
 ## Cómo ejecutar

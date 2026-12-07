@@ -46,3 +46,9 @@ Thumbs.db
 # Taller 09
 /COM30_S10_taller09.docx
 /_t09_*
+
+# Taller 10: la entrega se sube aparte
+/docs/informe/COM30_Taller10_Martinez.docx
+/docs/informe/COM30_Taller10_Martinez.pdf
+/docs/evidencias/c5-red-200-authorization.png
+/docs/evidencias/c9-401-token-expired.png
